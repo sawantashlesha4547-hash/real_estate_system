@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DreamHomes – Find Your Perfect Property</title>
+  <meta name="description" content="Browse luxury villas, cozy apartments, and modern flats across India.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">🏠 DreamHomes</div>
+    <nav>
+      <a href="/" class="active">Home</a>
+      <a href="/browse.html">Browse</a>
+      <a href="/agents.html">Agents</a>
+      <a href="/properties.html">Manage</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Find Your <span class="accent">Dream Home</span></h1>
+      <p>Explore premium villas, apartments, and flats across India — handpicked for modern living.</p>
+      <div class="hero-btns">
+        <a href="/browse.html" class="btn btn-primary">Browse Properties</a>
+        <a href="/properties.html" class="btn btn-outline">Add Listing</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span id="total-props">–</span><small>Properties</small></div>
+        <div class="stat"><span id="total-cities">–</span><small>Cities</small></div>
+        <div class="stat"><span id="total-agents">–</span><small>Agents</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature-card">
+      <div class="feature-icon">🏡</div>
+      <h3>Curated Listings</h3>
+      <p>Every property is verified and beautifully presented.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📍</div>
+      <h3>Prime Locations</h3>
+      <p>Goa, Mumbai, Delhi, Pune and more.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤝</div>
+      <h3>Expert Agents</h3>
+      <p>Dedicated agents to guide you at every step.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 DreamHomes. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    fetch('/properties')
+      .then(r => r.json())
+      .then(json => {
+        if (json.success) {
+          document.getElementById('total-props').textContent = json.data.length;
+        }
+      })
+      .catch(() => {});
+
+    fetch('/cities')
+      .then(r => r.json())
+      .then(json => {
+        if (json.success) {
+          document.getElementById('total-cities').textContent = json.data.length;
+        }
+      })
+      .catch(() => {});
+
+    fetch('/agents')
+      .then(r => r.json())
+      .then(json => {
+        if (json.success) {
+          document.getElementById('total-agents').textContent = json.data.length;
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

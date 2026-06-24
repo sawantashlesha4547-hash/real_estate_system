@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Properties – DreamHomes</title>
+  <meta name="description" content="Browse and filter available properties across India.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">🏠 DreamHomes</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/browse.html" class="active">Browse</a>
+      <a href="/agents.html">Agents</a>
+      <a href="/properties.html">Manage</a>
+    </nav>
+  </header>
+
+  <section class="page-hero">
+    <h1>Browse Properties</h1>
+    <p>Find your perfect home from our curated listings.</p>
+  </section>
+
+  <!-- Filters -->
+  <div class="filters">
+    <input type="text" id="search" placeholder="🔍 Search by title or location…" oninput="applyFilters()">
+    <select id="filterType" onchange="applyFilters()">
+      <option value="">All Types</option>
+      <option value="Villa">Villa</option>
+      <option value="Apartment">Apartment</option>
+      <option value="House">House</option>
+      <option value="Flat">Flat</option>
+    </select>
+    <select id="filterSort" onchange="applyFilters()">
+      <option value="newest">Newest First</option>
+      <option value="price-asc">Price: Low → High</option>
+      <option value="price-desc">Price: High → Low</option>
+    </select>
+  </div>
+
+  <!-- Recently Viewed -->
+  <div id="history-section" class="history-section" style="display:none;">
+    <h3>🕐 Recently Viewed</h3>
+    <div id="history-list" class="history-list"></div>
+  </div>
+
+  <!-- Property Grid -->
+  <main>
+    <div id="propertyGrid" class="property-grid">
+      <div class="loading">Loading properties…</div>
+    </div>
+    <p id="no-results" class="no-results" style="display:none;">No properties match your search.</p>
+  </main>
+
+  <footer>
+    <p>© 2025 DreamHomes. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    let allProperties = [];
+
+    // Load properties from server
+    async function loadProperties() {
+      try {
+        const res = await fetch('/properties');
+        const json = await res.json();
+        if (json.success) {
+          allProperties = json.data;
+          applyFilters();
+        }
+      } catch (err) {
+        document.getElementById('propertyGrid').innerHTML =
+          '<p class="error">⚠️ Could not connect to server. Is it running?</p>';
+      }
+    }
+
+    // Filter + sort + render
+    function applyFilters() {
+      const search = document.getElementById('search').value.toLowerCase();
+      const type = document.getElementById('filterType').value;
+      const sort = document.getElementById('filterSort').value;
+
+      let filtered = allProperties.filter(p => {
+        const matchSearch = !search ||
+          p.title.toLowerCase().includes(search) ||
+          p.location.toLowerCase().includes(search);
+        const matchType = !type || p.type === type;
+        return matchSearch && matchType;
+      });
+
+      if (sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      else if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+
+      renderGrid(filtered);
+    }
+
+    function renderGrid(properties) {
+      const grid = document.getElementById('propertyGrid');
+      const noResults = document.getElementById('no-results');
+
+      if (properties.length === 0) {
+        grid.innerHTML = '';
+        noResults.style.display = 'block';
+        return;
+      }
+      noResults.style.display = 'none';
+
+      grid.innerHTML = properties.map(p => `
+        <div class="prop-card" onclick="viewProperty(${p.id})">
+          <div class="prop-img-wrap">
+            <img src="${p.image_url || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600'}"
+                 alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600'">
+            <span class="prop-badge">${p.type}</span>
+          </div>
+          <div class="prop-body">
+            <h3>${p.title}</h3>
+            <p class="prop-location">📍 ${p.location}</p>
+            <div class="prop-details">
+              <span>🛏 ${p.bhk} BHK</span>
+              <span>🚿 ${p.bathrooms} Bath</span>
+              <span>📐 ${p.square_feet} sqft</span>
+            </div>
+            <div class="prop-footer">
+              <strong class="prop-price">₹${Number(p.price).toLocaleString('en-IN')}</strong>
+              <span class="prop-agent">👤 ${p.agent_name || 'N/A'}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Save to localStorage history when user clicks a card
+    function viewProperty(id) {
+      const prop = allProperties.find(p => p.id === id);
+      if (!prop) return;
+
+      let history = getHistory();
+      // Remove if already in history, then add to front
+      history = history.filter(h => h.id !== id);
+      history.unshift({ id: prop.id, title: prop.title, location: prop.location, price: prop.price, type: prop.type });
+      if (history.length > 6) history = history.slice(0, 6); // keep max 6
+      localStorage.setItem('dh_history', JSON.stringify(history));
+
+      renderHistory();
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem('dh_history')) || []; }
+      catch { return []; }
+    }
+
+    function renderHistory() {
+      const history = getHistory();
+      const section = document.getElementById('history-section');
+      const list = document.getElementById('history-list');
+
+      if (history.length === 0) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+
+      list.innerHTML = history.map(h => `
+        <div class="history-chip" onclick="highlightProperty(${h.id})">
+          <strong>${h.title}</strong>
+          <small>₹${Number(h.price).toLocaleString('en-IN')} · ${h.location}</small>
+        </div>
+      `).join('');
+    }
+
+    function highlightProperty(id) {
+      // Scroll to that card if visible
+      applyFilters();
+      setTimeout(() => {
+        const cards = document.querySelectorAll('.prop-card');
+        const prop = allProperties.find(p => p.id === id);
+        if (!prop) return;
+        cards.forEach(card => {
+          if (card.querySelector('h3').textContent === prop.title) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('highlight');
+            setTimeout(() => card.classList.remove('highlight'), 2000);
+          }
+        });
+      }, 100);
+    }
+
+    function clearHistory() {
+      localStorage.removeItem('dh_history');
+      renderHistory();
+    }
+
+    // Init
+    renderHistory();
+    loadProperties();
+  </script>
+</body>
+</html>

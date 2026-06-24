@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage – DreamHomes</title>
+  <meta name="description" content="Manage properties, agents, and cities.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">🏠 DreamHomes</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/browse.html">Browse</a>
+      <a href="/properties.html" class="active">Manage</a>
+    </nav>
+  </header>
+
+  <section class="page-hero">
+    <h1>Manage</h1>
+    <p>Add or remove properties, agents, and cities.</p>
+  </section>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('properties')">🏠 Properties</button>
+    <button class="tab-btn"        onclick="switchTab('agents')">👤 Agents</button>
+    <button class="tab-btn"        onclick="switchTab('cities')">📍 Cities</button>
+  </div>
+
+  <main>
+
+    <!-- ══════════ TAB: PROPERTIES ══════════ -->
+    <div id="tab-properties" class="tab-content">
+      <div class="manage-layout">
+
+        <section class="form-card">
+          <h2>➕ Add Property</h2>
+          <form id="propForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="p-title" placeholder="e.g. Luxury Villa" required>
+              </div>
+              <div class="form-group">
+                <label>Type</label>
+                <select id="p-type" required>
+                  <option value="">Select…</option>
+                  <option>Villa</option>
+                  <option>Apartment</option>
+                  <option>House</option>
+                  <option>Flat</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="p-location" placeholder="City" list="city-suggestions" required>
+                <datalist id="city-suggestions"></datalist>
+              </div>
+              <div class="form-group">
+                <label>Price (₹)</label>
+                <input type="number" id="p-price" placeholder="e.g. 25000000" min="0" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>BHK</label>
+                <input type="number" id="p-bhk" placeholder="3" min="1" required>
+              </div>
+              <div class="form-group">
+                <label>Bathrooms</label>
+                <input type="number" id="p-bathrooms" placeholder="2" min="1" required>
+              </div>
+              <div class="form-group">
+                <label>Area (sqft)</label>
+                <input type="number" id="p-sqft" placeholder="1800" min="1" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Image URL <span class="optional">(optional)</span></label>
+              <input type="url" id="p-image" placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label>Agent <span class="optional">(optional)</span></label>
+              <select id="p-agent">
+                <option value="">— No agent —</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" id="propSubmitBtn">Add Property</button>
+            <p id="prop-msg" class="form-msg"></p>
+          </form>
+        </section>
+
+        <section class="list-card">
+          <div class="list-header">
+            <h2>📋 All Properties</h2>
+            <span id="prop-count" class="badge">0</span>
+          </div>
+          <div id="propList" class="prop-list">
+            <p class="loading">Loading…</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: AGENTS ══════════ -->
+    <div id="tab-agents" class="tab-content" style="display:none;">
+      <div class="manage-layout">
+
+        <section class="form-card">
+          <h2>➕ Add Agent</h2>
+          <form id="agentForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="a-name" placeholder="e.g. Rahul Verma" required>
+              </div>
+              <div class="form-group">
+                <label>Experience <span class="optional">(years)</span></label>
+                <input type="number" id="a-exp" placeholder="5" min="0">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="a-phone" placeholder="9876543210">
+              </div>
+              <div class="form-group">
+                <label>WhatsApp <span class="optional">(optional)</span></label>
+                <input type="tel" id="a-whatsapp" placeholder="9876543210">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Email <span class="optional">(optional)</span></label>
+              <input type="email" id="a-email" placeholder="rahul@example.com">
+            </div>
+            <div class="form-group">
+              <label>Specialization <span class="optional">(optional)</span></label>
+              <input type="text" id="a-spec" placeholder="e.g. Luxury Villas, Apartments">
+            </div>
+            <div class="form-group">
+              <label>Photo URL <span class="optional">(optional)</span></label>
+              <input type="url" id="a-photo" placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label>Bio <span class="optional">(optional)</span></label>
+              <textarea id="a-bio" placeholder="Short introduction about the agent…" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="agentSubmitBtn">Add Agent</button>
+            <p id="agent-msg" class="form-msg"></p>
+          </form>
+        </section>
+
+        <section class="list-card">
+          <div class="list-header">
+            <h2>👥 All Agents</h2>
+            <span id="agent-count" class="badge">0</span>
+          </div>
+          <div id="agentList" class="prop-list">
+            <p class="loading">Loading…</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: CITIES ══════════ -->
+    <div id="tab-cities" class="tab-content" style="display:none;">
+      <div class="manage-layout">
+
+        <section class="form-card">
+          <h2>➕ Add City</h2>
+          <form id="cityForm">
+            <div class="form-group">
+              <label>City Name</label>
+              <input type="text" id="c-name" placeholder="e.g. Jaipur" required>
+            </div>
+            <button type="submit" class="btn btn-primary" id="citySubmitBtn">Add City</button>
+            <p id="city-msg" class="form-msg"></p>
+          </form>
+        </section>
+
+        <section class="list-card">
+          <div class="list-header">
+            <h2>📍 All Cities</h2>
+            <span id="city-count" class="badge">0</span>
+          </div>
+          <div id="cityList" class="prop-list">
+            <p class="loading">Loading…</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>© 2025 DreamHomes. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    /* ── Tab Switcher ── */
+    function switchTab(name) {
+      document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).style.display = 'block';
+      event.currentTarget.classList.add('active');
+    }
+
+    /* ══════════ PROPERTIES ══════════ */
+
+    async function loadAgentOptions() {
+      const res = await fetch('/agents');
+      const json = await res.json();
+      const sel = document.getElementById('p-agent');
+      sel.innerHTML = '<option value="">— No agent —</option>';
+      if (json.success) {
+        json.data.forEach(a => {
+          const o = document.createElement('option');
+          o.value = a.id;
+          o.textContent = `${a.name}`;
+          sel.appendChild(o);
+        });
+      }
+    }
+
+    async function loadCitySuggestions() {
+      const res = await fetch('/cities');
+      const json = await res.json();
+      const dl = document.getElementById('city-suggestions');
+      dl.innerHTML = '';
+      if (json.success) {
+        json.data.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.name;
+          dl.appendChild(opt);
+        });
+      }
+    }
+
+    async function loadProperties() {
+      const res = await fetch('/properties');
+      const json = await res.json();
+      const list = document.getElementById('propList');
+      document.getElementById('prop-count').textContent = json.success ? json.data.length : 0;
+
+      if (!json.success || json.data.length === 0) {
+        list.innerHTML = '<p class="no-results">No properties yet.</p>';
+        return;
+      }
+
+      list.innerHTML = json.data.map(p => `
+        <div class="list-item">
+          <div class="list-img">
+            <img src="${p.image_url || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=200'}"
+                 alt="${p.title}"
+                 onerror="this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=200'">
+          </div>
+          <div class="list-info">
+            <strong>${p.title}</strong>
+            <span>${p.type} · ${p.location}</span>
+            <span>₹${Number(p.price).toLocaleString('en-IN')} · ${p.bhk} BHK · ${p.agent_name || 'No agent'}</span>
+          </div>
+          <button class="btn-delete" onclick="deleteProp(${p.id}, this)">🗑</button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteProp(id, btn) {
+      if (!confirm('Delete this property?')) return;
+      btn.textContent = '…'; btn.disabled = true;
+      const res = await fetch(`/properties/${id}`, { method: 'DELETE' });
+      const json = await res.json();
+      json.success ? loadProperties() : (alert(json.message), btn.textContent = '🗑', btn.disabled = false);
+    }
+
+    document.getElementById('propForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('propSubmitBtn');
+      const msg = document.getElementById('prop-msg');
+      btn.textContent = 'Saving…'; btn.disabled = true; msg.textContent = '';
+
+      const agentVal = document.getElementById('p-agent').value;
+      const res = await fetch('/properties', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title:       document.getElementById('p-title').value.trim(),
+          type:        document.getElementById('p-type').value,
+          price:       document.getElementById('p-price').value,
+          location:    document.getElementById('p-location').value.trim(),
+          bhk:         document.getElementById('p-bhk').value,
+          bathrooms:   document.getElementById('p-bathrooms').value,
+          square_feet: document.getElementById('p-sqft').value,
+          image_url:   document.getElementById('p-image').value.trim() || null,
+          agent_id:    agentVal ? Number(agentVal) : null,
+        })
+      });
+      const json = await res.json();
+      if (json.success) {
+        msg.textContent = '✅ Property added!'; msg.className = 'form-msg success';
+        e.target.reset(); loadProperties();
+      } else {
+        msg.textContent = '❌ ' + json.message; msg.className = 'form-msg error';
+      }
+      btn.textContent = 'Add Property'; btn.disabled = false;
+    });
+
+    /* ══════════ AGENTS ══════════ */
+
+    async function loadAgents() {
+      const res = await fetch('/agents');
+      const json = await res.json();
+      const list = document.getElementById('agentList');
+      document.getElementById('agent-count').textContent = json.success ? json.data.length : 0;
+
+      if (!json.success || json.data.length === 0) {
+        list.innerHTML = '<p class="no-results">No agents yet.</p>';
+        return;
+      }
+
+      list.innerHTML = json.data.map(a => `
+        <div class="list-item">
+          <div class="list-avatar">${a.name.charAt(0).toUpperCase()}</div>
+          <div class="list-info">
+            <strong>${a.name}</strong>
+            <span>${a.email || '—'}</span>
+            <span>${a.phone || '—'}</span>
+          </div>
+          <button class="btn-delete" onclick="deleteAgent(${a.id}, this)">🗑</button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteAgent(id, btn) {
+      if (!confirm('Delete this agent? Their properties will become unassigned.')) return;
+      btn.textContent = '…'; btn.disabled = true;
+      const res = await fetch(`/agents/${id}`, { method: 'DELETE' });
+      const json = await res.json();
+      if (json.success) { loadAgents(); loadAgentOptions(); }
+      else { alert(json.message); btn.textContent = '🗑'; btn.disabled = false; }
+    }
+
+    document.getElementById('agentForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('agentSubmitBtn');
+      const msg = document.getElementById('agent-msg');
+      btn.textContent = 'Saving…'; btn.disabled = true; msg.textContent = '';
+
+      const res = await fetch('/agents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name:           document.getElementById('a-name').value.trim(),
+          email:          document.getElementById('a-email').value.trim(),
+          phone:          document.getElementById('a-phone').value.trim(),
+          whatsapp:       document.getElementById('a-whatsapp').value.trim(),
+          experience:     document.getElementById('a-exp').value || 0,
+          specialization: document.getElementById('a-spec').value.trim(),
+          photo_url:      document.getElementById('a-photo').value.trim(),
+          bio:            document.getElementById('a-bio').value.trim(),
+        })
+      });
+      const json = await res.json();
+      if (json.success) {
+        msg.textContent = '✅ Agent added!'; msg.className = 'form-msg success';
+        e.target.reset(); loadAgents(); loadAgentOptions();
+      } else {
+        msg.textContent = '❌ ' + json.message; msg.className = 'form-msg error';
+      }
+      btn.textContent = 'Add Agent'; btn.disabled = false;
+    });
+
+    /* ══════════ CITIES ══════════ */
+
+    async function loadCities() {
+      const res = await fetch('/cities');
+      const json = await res.json();
+      const list = document.getElementById('cityList');
+      document.getElementById('city-count').textContent = json.success ? json.data.length : 0;
+
+      if (!json.success || json.data.length === 0) {
+        list.innerHTML = '<p class="no-results">No cities yet.</p>';
+        return;
+      }
+
+      list.innerHTML = json.data.map(c => `
+        <div class="list-item">
+          <div class="list-avatar city-avatar">📍</div>
+          <div class="list-info">
+            <strong>${c.name}</strong>
+          </div>
+          <button class="btn-delete" onclick="deleteCity(${c.id}, this)">🗑</button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteCity(id, btn) {
+      if (!confirm('Remove this city?')) return;
+      btn.textContent = '…'; btn.disabled = true;
+      const res = await fetch(`/cities/${id}`, { method: 'DELETE' });
+      const json = await res.json();
+      if (json.success) { loadCities(); loadCitySuggestions(); }
+      else { alert(json.message); btn.textContent = '🗑'; btn.disabled = false; }
+    }
+
+    document.getElementById('cityForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('citySubmitBtn');
+      const msg = document.getElementById('city-msg');
+      btn.textContent = 'Saving…'; btn.disabled = true; msg.textContent = '';
+
+      const res = await fetch('/cities', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: document.getElementById('c-name').value.trim() })
+      });
+      const json = await res.json();
+      if (json.success) {
+        msg.textContent = '✅ City added!'; msg.className = 'form-msg success';
+        e.target.reset(); loadCities(); loadCitySuggestions();
+      } else {
+        msg.textContent = '❌ ' + json.message; msg.className = 'form-msg error';
+      }
+      btn.textContent = 'Add City'; btn.disabled = false;
+    });
+
+    /* ── Init ── */
+    loadProperties();
+    loadAgents();
+    loadCities();
+    loadAgentOptions();
+    loadCitySuggestions();
+  </script>
+</body>
+</html>

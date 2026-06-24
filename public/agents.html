@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Agents – DreamHomes</title>
+  <meta name="description" content="Meet our expert real estate agents. Get in touch to find your dream home.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">🏠 DreamHomes</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/browse.html">Browse</a>
+      <a href="/agents.html" class="active">Agents</a>
+      <a href="/properties.html">Manage</a>
+    </nav>
+  </header>
+
+  <section class="page-hero">
+    <h1>Meet Our <span class="accent">Agents</span></h1>
+    <p>Experienced professionals ready to help you find the perfect home.</p>
+  </section>
+
+  <main>
+    <div id="agentGrid" class="agent-grid">
+      <p class="loading">Loading agents…</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2025 DreamHomes. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    async function loadAgents() {
+      const grid = document.getElementById('agentGrid');
+      try {
+        const res = await fetch('/agents');
+        const json = await res.json();
+
+        if (!json.success || json.data.length === 0) {
+          grid.innerHTML = '<p class="no-results">No agents listed yet.</p>';
+          return;
+        }
+
+        grid.innerHTML = json.data.map(a => {
+          const initials = a.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+          const avatar = a.photo_url
+            ? `<img src="${a.photo_url}" alt="${a.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">`
+            : '';
+          const fallback = `<div class="agent-initials" style="${a.photo_url ? 'display:none' : ''}">${initials}</div>`;
+
+          return `
+            <div class="agent-card">
+              <div class="agent-avatar">
+                ${avatar}
+                ${fallback}
+              </div>
+              <div class="agent-body">
+                <h3>${a.name}</h3>
+                ${a.specialization ? `<p class="agent-spec">${a.specialization}</p>` : ''}
+                ${a.experience ? `<p class="agent-exp">⭐ ${a.experience} yr${a.experience > 1 ? 's' : ''} experience</p>` : ''}
+                ${a.bio ? `<p class="agent-bio">${a.bio}</p>` : ''}
+                <div class="agent-contacts">
+                  ${a.phone ? `
+                    <a href="tel:${a.phone}" class="contact-btn phone">
+                      📞 ${a.phone}
+                    </a>` : ''}
+                  ${a.whatsapp ? `
+                    <a href="https://wa.me/${a.whatsapp.replace(/\D/g,'')}" target="_blank" class="contact-btn whatsapp">
+                      💬 WhatsApp
+                    </a>` : ''}
+                  ${a.email ? `
+                    <a href="mailto:${a.email}" class="contact-btn email">
+                      ✉️ ${a.email}
+                    </a>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } catch {
+        grid.innerHTML = '<p class="error">⚠️ Could not load agents. Is the server running?</p>';
+      }
+    }
+
+    loadAgents();
+  </script>
+</body>
+</html>
